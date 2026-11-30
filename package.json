@@ -1,0 +1,14 @@
+{
+  "name": "challenge-iot-l1-l2-emqx-wokwi-nodered",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "start": "bash scripts/start.sh 1",
+    "level1": "bash scripts/start.sh 1",
+    "level2": "bash scripts/start.sh 2",
+    "check": "python3 scripts/validate.py"
+  },
+  "dependencies": {
+    "node-red": "4.1.4"
+  }
+}

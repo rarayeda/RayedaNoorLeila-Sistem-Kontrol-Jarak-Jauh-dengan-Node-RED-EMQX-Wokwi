@@ -1,0 +1,526 @@
+[
+  {
+    "id": "io10l2_tab",
+    "type": "tab",
+    "label": "Level 2 - EMQX Wokwi NIM 2410010369",
+    "disabled": false,
+    "info": "Challenge Materi 10 / broker.emqx.io / NIM 2410010369"
+  },
+  {
+    "id": "io10l2_broker",
+    "type": "mqtt-broker",
+    "name": "EMQX PUBLIC 1883",
+    "broker": "broker.emqx.io",
+    "port": "1883",
+    "clientid": "",
+    "autoConnect": true,
+    "usetls": false,
+    "protocolVersion": "4",
+    "keepalive": "60",
+    "cleansession": true,
+    "autoUnsubscribe": true,
+    "birthTopic": "",
+    "birthQos": "0",
+    "birthPayload": "",
+    "closeTopic": "",
+    "closeQos": "0",
+    "closePayload": "",
+    "willTopic": "",
+    "willQos": "0",
+    "willPayload": ""
+  },
+  {
+    "id": "io10l2_ui_tab",
+    "type": "ui_tab",
+    "name": "IoT Level 2 - 2410010369",
+    "icon": "dashboard",
+    "disabled": false,
+    "hidden": false,
+    "order": 1
+  },
+  {
+    "id": "io10l2_group_monitor",
+    "type": "ui_group",
+    "name": "Monitoring Suhu",
+    "tab": "io10l2_ui_tab",
+    "order": 1,
+    "disp": true,
+    "width": "12",
+    "collapse": false
+  },
+  {
+    "id": "io10l2_group_control",
+    "type": "ui_group",
+    "name": "Kontrol Aktuator",
+    "tab": "io10l2_ui_tab",
+    "order": 2,
+    "disp": true,
+    "width": "12",
+    "collapse": false
+  },
+  {
+    "id": "io10l2_group_status",
+    "type": "ui_group",
+    "name": "Feedback dan Alarm",
+    "tab": "io10l2_ui_tab",
+    "order": 3,
+    "disp": true,
+    "width": "12",
+    "collapse": false
+  },
+  {
+    "id": "io10l2_sensor_in",
+    "type": "mqtt in",
+    "z": "io10l2_tab",
+    "name": "MQTT Suhu",
+    "x": 150,
+    "y": 90,
+    "wires": [
+      [
+        "io10l2_sensor_fn"
+      ]
+    ],
+    "topic": "iot/2410010369/sensor/suhu",
+    "qos": "0",
+    "datatype": "auto",
+    "broker": "io10l2_broker",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0
+  },
+  {
+    "id": "io10l2_sensor_fn",
+    "type": "function",
+    "z": "io10l2_tab",
+    "name": "Validasi suhu",
+    "x": 360,
+    "y": 90,
+    "wires": [
+      [
+        "io10l2_gauge",
+        "io10l2_chart",
+        "io10l2_alarm_fn"
+      ]
+    ],
+    "func": "const nilai = Number(msg.payload);\nif (!Number.isFinite(nilai) || nilai < -40 || nilai > 80) { node.warn(\"Suhu tidak valid: \" + msg.payload); return null; }\nmsg.payload = Math.round(nilai * 10) / 10;\nreturn msg;",
+    "outputs": 1,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": []
+  },
+  {
+    "id": "io10l2_gauge",
+    "type": "ui_gauge",
+    "z": "io10l2_tab",
+    "name": "Gauge suhu 0-50",
+    "x": 600,
+    "y": 65,
+    "wires": [],
+    "group": "io10l2_group_monitor",
+    "order": 1,
+    "width": 6,
+    "height": 4,
+    "gtype": "gage",
+    "title": "Suhu DHT22 (°C)",
+    "label": "°C",
+    "format": "{{value}}",
+    "min": 0,
+    "max": 50,
+    "colors": [
+      "#16a34a",
+      "#eab308",
+      "#dc2626"
+    ],
+    "seg1": "30",
+    "seg2": "35",
+    "diff": false,
+    "className": ""
+  },
+  {
+    "id": "io10l2_chart",
+    "type": "ui_chart",
+    "z": "io10l2_tab",
+    "name": "Tren Suhu",
+    "x": 600,
+    "y": 115,
+    "wires": [
+      []
+    ],
+    "group": "io10l2_group_monitor",
+    "order": 2,
+    "width": 12,
+    "height": 4,
+    "label": "Tren suhu tiap 5 detik",
+    "chartType": "line",
+    "legend": "false",
+    "xformat": "HH:mm:ss",
+    "interpolate": "linear",
+    "nodata": "Menunggu DHT22 Wokwi...",
+    "dot": false,
+    "ymin": "0",
+    "ymax": "50",
+    "removeOlder": "10",
+    "removeOlderPoints": "",
+    "removeOlderUnit": "60",
+    "cutout": 0,
+    "useOneColor": false,
+    "useUTC": false,
+    "colors": [
+      "#0f766e",
+      "#cbd5e1"
+    ],
+    "outputs": 1,
+    "useDifferentColor": false,
+    "className": ""
+  },
+  {
+    "id": "io10l2_led_sw",
+    "type": "ui_switch",
+    "z": "io10l2_tab",
+    "name": "Switch LED GPIO 2",
+    "x": 150,
+    "y": 245,
+    "wires": [
+      [
+        "io10l2_led_out"
+      ]
+    ],
+    "group": "io10l2_group_control",
+    "order": 1,
+    "width": 6,
+    "height": 2,
+    "label": "LED GPIO 2",
+    "tooltip": "Klik ON/OFF",
+    "passthru": false,
+    "decouple": "true",
+    "topic": "",
+    "topicType": "str",
+    "style": "",
+    "onvalue": "ON",
+    "onvalueType": "str",
+    "onicon": "",
+    "oncolor": "#22c55e",
+    "offvalue": "OFF",
+    "offvalueType": "str",
+    "officon": "",
+    "offcolor": "#94a3b8",
+    "animate": false,
+    "className": ""
+  },
+  {
+    "id": "io10l2_led_out",
+    "type": "mqtt out",
+    "z": "io10l2_tab",
+    "name": "Kirim kontrol LED",
+    "x": 550,
+    "y": 245,
+    "wires": [],
+    "topic": "iot/2410010369/aktuator/led",
+    "qos": "0",
+    "retain": "false",
+    "respTopic": "",
+    "contentType": "",
+    "userProps": "",
+    "correl": "",
+    "expiry": "",
+    "broker": "io10l2_broker"
+  },
+  {
+    "id": "io10l2_led_fb_in",
+    "type": "mqtt in",
+    "z": "io10l2_tab",
+    "name": "Feedback LED dari Wokwi",
+    "x": 160,
+    "y": 330,
+    "wires": [
+      [
+        "io10l2_led_fb_fn"
+      ]
+    ],
+    "topic": "iot/2410010369/status/led",
+    "qos": "0",
+    "datatype": "auto",
+    "broker": "io10l2_broker",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0
+  },
+  {
+    "id": "io10l2_led_fb_fn",
+    "type": "function",
+    "z": "io10l2_tab",
+    "name": "Normalisasi LED ON OFF",
+    "x": 370,
+    "y": 330,
+    "wires": [
+      [
+        "io10l2_led_fb_text",
+        "io10l2_led_sw"
+      ]
+    ],
+    "func": "const s = String(msg.payload).trim().toUpperCase();\nif (s !== \"ON\" && s !== \"OFF\") return null;\nmsg.payload = s; return msg;",
+    "outputs": 1,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": []
+  },
+  {
+    "id": "io10l2_led_fb_text",
+    "type": "ui_text",
+    "z": "io10l2_tab",
+    "name": "Status LED aktual",
+    "x": 640,
+    "y": 325,
+    "wires": [],
+    "group": "io10l2_group_status",
+    "order": 1,
+    "width": 6,
+    "height": 1,
+    "label": "Status LED Wokwi",
+    "format": "{{msg.payload}}",
+    "layout": "row-spread",
+    "className": ""
+  },
+  {
+    "id": "io10l2_pwm_slider",
+    "type": "ui_slider",
+    "z": "io10l2_tab",
+    "name": "Slider PWM GPIO 18",
+    "x": 150,
+    "y": 435,
+    "wires": [
+      [
+        "io10l2_pwm_fn"
+      ]
+    ],
+    "group": "io10l2_group_control",
+    "order": 2,
+    "width": 12,
+    "height": 2,
+    "label": "LED PWM GPIO18 (0-255)",
+    "tooltip": "Atur PWM 0 sampai 255",
+    "passthru": false,
+    "outs": "end",
+    "topic": "",
+    "topicType": "str",
+    "min": 0,
+    "max": 255,
+    "step": 1,
+    "className": ""
+  },
+  {
+    "id": "io10l2_pwm_fn",
+    "type": "function",
+    "z": "io10l2_tab",
+    "name": "Validasi PWM",
+    "x": 380,
+    "y": 435,
+    "wires": [
+      [
+        "io10l2_pwm_out"
+      ]
+    ],
+    "func": "const v = Number(msg.payload);\nif (!Number.isInteger(v) || v < 0 || v > 255) { node.warn(\"PWM tidak valid\"); return null; }\nmsg.payload = String(v); return msg;",
+    "outputs": 1,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": []
+  },
+  {
+    "id": "io10l2_pwm_out",
+    "type": "mqtt out",
+    "z": "io10l2_tab",
+    "name": "Publish PWM",
+    "x": 640,
+    "y": 435,
+    "wires": [],
+    "topic": "iot/2410010369/aktuator/pwm",
+    "qos": "0",
+    "retain": "false",
+    "respTopic": "",
+    "contentType": "",
+    "userProps": "",
+    "correl": "",
+    "expiry": "",
+    "broker": "io10l2_broker"
+  },
+  {
+    "id": "io10l2_pwm_fb_in",
+    "type": "mqtt in",
+    "z": "io10l2_tab",
+    "name": "Feedback PWM",
+    "x": 150,
+    "y": 510,
+    "wires": [
+      [
+        "io10l2_pwm_fb_fn"
+      ]
+    ],
+    "topic": "iot/2410010369/status/pwm",
+    "qos": "0",
+    "datatype": "auto",
+    "broker": "io10l2_broker",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0
+  },
+  {
+    "id": "io10l2_pwm_fb_fn",
+    "type": "function",
+    "z": "io10l2_tab",
+    "name": "PWM valid number",
+    "x": 365,
+    "y": 510,
+    "wires": [
+      [
+        "io10l2_pwm_fb_text",
+        "io10l2_pwm_slider"
+      ]
+    ],
+    "func": "const n = Number(msg.payload);\nif (!Number.isInteger(n) || n < 0 || n > 255) return null;\nmsg.payload = n; return msg;",
+    "outputs": 1,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": []
+  },
+  {
+    "id": "io10l2_pwm_fb_text",
+    "type": "ui_text",
+    "z": "io10l2_tab",
+    "name": "Status PWM aktual",
+    "x": 650,
+    "y": 505,
+    "wires": [],
+    "group": "io10l2_group_status",
+    "order": 2,
+    "width": 6,
+    "height": 1,
+    "label": "PWM LED dari Wokwi",
+    "format": "{{msg.payload}} / 255",
+    "layout": "row-spread",
+    "className": ""
+  },
+  {
+    "id": "io10l2_alarm_fn",
+    "type": "function",
+    "z": "io10l2_tab",
+    "name": "Alarm otomatis suhu >35C",
+    "x": 370,
+    "y": 630,
+    "wires": [
+      [
+        "io10l2_alarm_text",
+        "io10l2_alarm_color"
+      ],
+      [
+        "io10l2_alarm_toast"
+      ]
+    ],
+    "func": "const t = Number(msg.payload);\nconst hot = t > 35;\nconst before = context.get(\"wasHot\") === true;\ncontext.set(\"wasHot\", hot);\nconst state = { payload: { hot: hot, temperature: t, text: hot ? (\"PERINGATAN: suhu \" + t.toFixed(1) + \" C melebihi 35 C\") : (\"NORMAL: suhu \" + t.toFixed(1) + \" C\") } };\nconst toast = hot && !before ? { payload: \"ALARM! Suhu \" + t.toFixed(1) + \" C > 35 C\" } : null;\nreturn [state, toast];",
+    "outputs": 2,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": []
+  },
+  {
+    "id": "io10l2_alarm_text",
+    "type": "ui_text",
+    "z": "io10l2_tab",
+    "name": "Status suhu > 35 C",
+    "x": 650,
+    "y": 590,
+    "wires": [],
+    "group": "io10l2_group_status",
+    "order": 3,
+    "width": 12,
+    "height": 1,
+    "label": "Alarm suhu (Node-RED)",
+    "format": "{{msg.payload.text}}",
+    "layout": "col-center",
+    "className": ""
+  },
+  {
+    "id": "io10l2_alarm_color",
+    "type": "ui_template",
+    "z": "io10l2_tab",
+    "name": "Alarm suhu berwarna",
+    "x": 650,
+    "y": 640,
+    "wires": [],
+    "group": "io10l2_group_status",
+    "order": 4,
+    "width": 12,
+    "height": 1,
+    "format": "<div style=\"font-weight:700\" ng-style=\"{color: msg.payload.hot ? '#c62828' : '#15803d'}\">{{msg.payload.text}}</div>",
+    "storeOutMessages": true,
+    "fwdInMessages": false,
+    "resendOnRefresh": true,
+    "templateScope": "local",
+    "className": ""
+  },
+  {
+    "id": "io10l2_alarm_toast",
+    "type": "ui_toast",
+    "z": "io10l2_tab",
+    "name": "Pop-up suhu >35",
+    "x": 650,
+    "y": 700,
+    "wires": [],
+    "position": "top right",
+    "displayTime": "5",
+    "highlight": "red",
+    "sendall": true,
+    "outputs": 0,
+    "ok": "OK",
+    "cancel": "",
+    "raw": false,
+    "className": "",
+    "topic": "ALARM"
+  },
+  {
+    "id": "io10l2_mqtt_alarm_in",
+    "type": "mqtt in",
+    "z": "io10l2_tab",
+    "name": "Alarm dari ESP32",
+    "x": 150,
+    "y": 770,
+    "wires": [
+      [
+        "io10l2_mqtt_alarm_text"
+      ]
+    ],
+    "topic": "iot/2410010369/alarm/suhu",
+    "qos": "0",
+    "datatype": "auto",
+    "broker": "io10l2_broker",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0
+  },
+  {
+    "id": "io10l2_mqtt_alarm_text",
+    "type": "ui_text",
+    "z": "io10l2_tab",
+    "name": "Alarm Wokwi",
+    "x": 570,
+    "y": 770,
+    "wires": [],
+    "group": "io10l2_group_status",
+    "order": 5,
+    "width": 12,
+    "height": 1,
+    "label": "MQTT alarm dari ESP32",
+    "format": "{{msg.payload}}",
+    "layout": "row-spread",
+    "className": ""
+  }
+]
